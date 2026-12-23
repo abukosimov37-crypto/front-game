@@ -9,6 +9,7 @@
 | Текстуры, небо, вода, дым | Рисуются кодом игры (`src/textures.js`, `src/nature.js`, `src/effects.js`) |
 | Звуки | Синтезируются в браузере (`src/audio.js`) |
 | Three.js | Лицензия MIT, https://threejs.org |
+| PeerJS (бой вдвоём и голос) | Лицензия MIT, https://peerjs.com |
 | Vite | Лицензия MIT, https://vite.dev |
 
 Шрифты берутся из системы. Названия и внешний вид техники вымышлены.

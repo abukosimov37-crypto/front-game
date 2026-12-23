@@ -10,8 +10,8 @@
 <title>Фронт</title>
 <meta name="claude:search" content="Браузерная 3D-игра «Фронт»: большой бой за девять точек. Игрок воюет пехотинцем или снайпером, водит танк, БТР, гаубицу, катер, вертолёт и истребитель, управляет дронами или командует армией из штаба генерала. Военный шутер с видом от первого лица и элементами стратегии.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23232a22'/><path d='M7 26V6h17l-5 6 5 6H11v8z' fill='%23e0a33a'/></svg>">
-  <script type="module" crossorigin src="./assets/index-jUrGYBjD.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bv1t7geA.css">
+  <script type="module" crossorigin src="./assets/index-DCJ6uvAW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-iynHiKma.css">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -47,10 +47,27 @@
     <p class="sub" id="load">Загрузка игры…</p>
     <button data-act="play" class="main">Играть бойцом</button>
     <button data-act="general">Командовать из штаба</button>
+    <button data-act="duel">Играть вдвоём</button>
     <button data-act="controls">Управление</button>
     <button data-act="settings">Настройки</button>
   </nav>
 </div>
+
+<div id="duel" class="screen sheet" hidden>
+  <div class="panel narrow">
+    <h2>Бой вдвоём</h2>
+    <p id="dText"></p>
+    <button id="dNew" data-act="create" class="main">Позвать друга</button>
+    <div id="dJoin"><label for="dIn">Или введите код, который прислал друг</label><div class="row"><input id="dIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Код"><button data-act="join">Войти</button></div></div>
+    <div id="dCode" hidden><b id="dNum"></b><button data-act="share" class="main">Отправить ссылку другу</button></div>
+    <button id="dEnter" data-act="enter" class="main" hidden>Войти в бой</button>
+    <button id="dGo" data-act="go" class="main" hidden>Начать бой</button>
+    <button id="dMic" data-act="mic" hidden>Включить микрофон</button>
+    <button data-act="menu">В меню</button>
+  </div>
+</div>
+
+<button id="mic" data-act="mic" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span><b id="micT"></b><i id="micF"></i></span></button>
 
 <div id="pause" class="screen" hidden>
   <nav>
@@ -73,6 +90,7 @@
       <section><h3>Гаубица</h3><p>«Сверху» — вид на цель. Ведите пальцем, чтобы выбрать место, затем «Огонь».</p></section>
       <section><h3>«Ещё»</h3><p>Приказы бойцам рядом, разведдрон, FPV-дрон, вид и карта. Карту открывает и касание по маленькой карте.</p></section>
       <section><h3>Штаб генерала</h3><p>Выберите справа, кому приказать, и коснитесь места на карте. Один палец двигает карту, два — меняют масштаб. «Путь», «Зона», «Окоп» — нарисуйте приказ пальцем.</p></section>
+      <section><h3>Бой вдвоём</h3><p>«Играть вдвоём» в меню — позвать друга по ссылке. Касание по микрофону вверху включает и выключает его. Пауза бой не останавливает.</p></section>
       <section><h3>Звук</h3><p>Если звука нет, проверьте беззвучный режим телефона и громкость.</p></section>
     </div>
     <div class="keys pc">
@@ -81,7 +99,7 @@
         <dt>ЛКМ / ПКМ</dt><dd>стрелять / целиться</dd><dt>1 / 2 / 3, колесо</dt><dd>автомат / гранатомёт / снайперская винтовка</dd><dt>R / G</dt><dd>перезарядка / граната</dd></dl></section>
       <section><h3>Дроны (пешком)</h3><dl><dt>4</dt><dd>разведдрон: WASD, Space / C — высота</dd><dt>5</dt><dd>FPV-дрон: мышь, W / S, ЛКМ — подрыв</dd></dl></section>
       <section><h3>Общее</h3><dl>
-        <dt>E</dt><dd>сесть, выйти, катапультироваться</dd><dt>V</dt><dd>вид от 1-го или 3-го лица</dd><dt>Tab</dt><dd>штаб генерала и обратно</dd><dt>M</dt><dd>карта (держать)</dd><dt>Esc</dt><dd>пауза</dd></dl></section>
+        <dt>E</dt><dd>сесть, выйти, катапультироваться</dd><dt>V</dt><dd>вид от 1-го или 3-го лица</dd><dt>Tab</dt><dd>штаб генерала и обратно</dd><dt>M</dt><dd>карта (держать)</dd><dt>Esc</dt><dd>пауза</dd><dt>N</dt><dd>микрофон в бою вдвоём</dd></dl></section>
       <section><h3>Приказы бойцам рядом</h3><dl><dt>Q</dt><dd>за мной</dd><dt>T</dt><dd>атаковать под прицелом</dd><dt>X</dt><dd>держать позицию здесь</dd><dt>Z</dt><dd>действовать самим</dd></dl></section>
       <section><h3>Штаб генерала</h3><dl><dt>ЛКМ</dt><dd>выбрать, затем место на карте</dd><dt>2 / 3 / 4</dt><dd>нарисовать путь, зону, окоп</dd><dt>1 / 5</dt><dd>обычный приказ / стереть рисунки</dd><dt>Y</dt><dd>выполнить совет помощника</dd><dt>Колесо, ПКМ</dt><dd>масштаб, двигать карту</dd><dt>Enter</dt><dd>стать бойцом выбранной группы</dd></dl></section>
       <section><h3>Танк</h3><dl><dt>W A S D</dt><dd>корпус</dd><dt>Мышь</dt><dd>башня</dd><dt>ЛКМ / ПКМ</dt><dd>пушка / пулемёт</dd><dt>R</dt><dd>РЭБ против дронов</dd></dl></section>
@@ -116,7 +134,7 @@
     <h1 id="eTitle"></h1>
     <p class="sub" id="eSub"></p>
     <table id="eStats"></table>
-    <button data-act="play" class="main">Сыграть ещё раз</button>
+    <button data-act="again" class="main">Сыграть ещё раз</button>
     <button data-act="quit">В меню</button>
   </nav>
 </div>
