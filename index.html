@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Фронт</title>
+<meta name="claude:search" content="Браузерная 3D-игра «Фронт»: большой бой за девять точек. Игрок воюет пехотинцем или снайпером, водит танк, БТР, гаубицу, катер, вертолёт и истребитель, управляет дронами или командует армией из штаба генерала. Военный шутер с видом от первого лица и элементами стратегии.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23232a22'/><path d='M7 26V6h17l-5 6 5 6H11v8z' fill='%23e0a33a'/></svg>">
+  <script type="module" crossorigin src="./assets/index-jUrGYBjD.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bv1t7geA.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="over"></canvas>
+
+<div id="hud" hidden>
+  <div id="score"><div class="side blue"><b id="tBlue">300</b><i><u id="bBlue"></u></i></div><div id="pts"></div><div class="side red"><i><u id="bRed"></u></i><b id="tRed">300</b></div></div>
+  <div id="feed"></div>
+  <div id="msgs"></div>
+  <div id="hint"></div>
+  <canvas id="mini" width="240" height="240"></canvas>
+  <div id="life"><span id="unit">Пехота</span><b id="hp">100</b><i><u id="hpBar"></u></i></div>
+  <div id="arms"></div>
+  <div id="fly"></div>
+  <div id="fps"></div>
+</div>
+<div id="bigmap" hidden><canvas id="bigc" width="720" height="720"></canvas></div>
+<div id="clickme" hidden>Щёлкните мышью, чтобы взять управление</div>
+
+<div id="lost" class="screen sheet" hidden><div class="panel narrow"><h2>Телефону не хватило памяти</h2><p>Закройте лишние вкладки и приложения, затем обновите страницу. Если повторится, поставьте в настройках низкое качество графики.</p></div></div>
+
+<div id="respawn" class="screen" hidden>
+  <div class="split">
+    <div class="mapbox"><canvas id="rmap" width="720" height="720"></canvas><div id="rbtns"></div></div>
+    <div class="col"><h2>Вы погибли</h2><p id="killer"></p><p id="rtext"></p><div id="rlist"></div><button data-act="hq">Перейти в штаб генерала</button></div>
+  </div>
+</div>
+
+<div id="menu" class="screen">
+  <nav>
+    <h1>Фронт</h1>
+    <p class="sub">Большой бой за девять точек: пехота, снайперы, танки, БТР, гаубицы, зенитки, авиация, катера и дроны. Воюйте сами или командуйте армией из штаба.</p>
+    <p class="sub" id="load">Загрузка игры…</p>
+    <button data-act="play" class="main">Играть бойцом</button>
+    <button data-act="general">Командовать из штаба</button>
+    <button data-act="controls">Управление</button>
+    <button data-act="settings">Настройки</button>
+  </nav>
+</div>
+
+<div id="pause" class="screen" hidden>
+  <nav>
+    <h1>Пауза</h1>
+    <button data-act="resume" class="main">Продолжить</button>
+    <button data-act="controls">Управление</button>
+    <button data-act="settings">Настройки</button>
+    <button data-act="quit">Выйти в меню</button>
+  </nav>
+</div>
+
+<div id="controls" class="screen sheet" hidden>
+  <div class="panel">
+    <h2>Управление</h2>
+    <div class="keys tkeys">
+      <section><h3>Пехота</h3><p>Левый палец — джойстик, потяните дальше вперёд, чтобы бежать. Правый палец — осматриваться. Большая кнопка — огонь; не отпуская её, можно целиться. «Прицел» и «Присесть» включаются и выключаются касанием.</p></section>
+      <section><h3>Техника</h3><p>Подойдите к машине и нажмите «Сесть». Джойстик — ехать, правый палец — башня.</p></section>
+      <section><h3>Вертолёт</h3><p>«Выше» и «Ниже» — высота, джойстик — куда лететь, правый палец — поворот и наклон носа.</p></section>
+      <section><h3>Истребитель</h3><p>Джойстик вперёд — газ. Когда появится подсказка, ведите правым пальцем вверх и держите: самолёт взлетит. Чем дальше палец от места касания, тем резче поворот.</p></section>
+      <section><h3>Гаубица</h3><p>«Сверху» — вид на цель. Ведите пальцем, чтобы выбрать место, затем «Огонь».</p></section>
+      <section><h3>«Ещё»</h3><p>Приказы бойцам рядом, разведдрон, FPV-дрон, вид и карта. Карту открывает и касание по маленькой карте.</p></section>
+      <section><h3>Штаб генерала</h3><p>Выберите справа, кому приказать, и коснитесь места на карте. Один палец двигает карту, два — меняют масштаб. «Путь», «Зона», «Окоп» — нарисуйте приказ пальцем.</p></section>
+      <section><h3>Звук</h3><p>Если звука нет, проверьте беззвучный режим телефона и громкость.</p></section>
+    </div>
+    <div class="keys pc">
+      <section><h3>Пехота</h3><dl>
+        <dt>W A S D</dt><dd>ходить</dd><dt>Shift / C</dt><dd>бег / присесть</dd><dt>Space</dt><dd>прыжок</dd>
+        <dt>ЛКМ / ПКМ</dt><dd>стрелять / целиться</dd><dt>1 / 2 / 3, колесо</dt><dd>автомат / гранатомёт / снайперская винтовка</dd><dt>R / G</dt><dd>перезарядка / граната</dd></dl></section>
+      <section><h3>Дроны (пешком)</h3><dl><dt>4</dt><dd>разведдрон: WASD, Space / C — высота</dd><dt>5</dt><dd>FPV-дрон: мышь, W / S, ЛКМ — подрыв</dd></dl></section>
+      <section><h3>Общее</h3><dl>
+        <dt>E</dt><dd>сесть, выйти, катапультироваться</dd><dt>V</dt><dd>вид от 1-го или 3-го лица</dd><dt>Tab</dt><dd>штаб генерала и обратно</dd><dt>M</dt><dd>карта (держать)</dd><dt>Esc</dt><dd>пауза</dd></dl></section>
+      <section><h3>Приказы бойцам рядом</h3><dl><dt>Q</dt><dd>за мной</dd><dt>T</dt><dd>атаковать под прицелом</dd><dt>X</dt><dd>держать позицию здесь</dd><dt>Z</dt><dd>действовать самим</dd></dl></section>
+      <section><h3>Штаб генерала</h3><dl><dt>ЛКМ</dt><dd>выбрать, затем место на карте</dd><dt>2 / 3 / 4</dt><dd>нарисовать путь, зону, окоп</dd><dt>1 / 5</dt><dd>обычный приказ / стереть рисунки</dd><dt>Y</dt><dd>выполнить совет помощника</dd><dt>Колесо, ПКМ</dt><dd>масштаб, двигать карту</dd><dt>Enter</dt><dd>стать бойцом выбранной группы</dd></dl></section>
+      <section><h3>Танк</h3><dl><dt>W A S D</dt><dd>корпус</dd><dt>Мышь</dt><dd>башня</dd><dt>ЛКМ / ПКМ</dt><dd>пушка / пулемёт</dd><dt>R</dt><dd>РЭБ против дронов</dd></dl></section>
+      <section><h3>Зенитка</h3><dl><dt>ЛКМ</dt><dd>пушки</dd><dt>ПКМ</dt><dd>ракета после захвата</dd></dl></section>
+      <section><h3>Грузовик и БТР</h3><dl><dt>F</dt><dd>высадить бойцов</dd><dt>ЛКМ / ПКМ</dt><dd>БТР: пушка / гранаты</dd></dl></section>
+      <section><h3>Гаубица</h3><dl><dt>ПКМ</dt><dd>вид на цель сверху и обратно</dd><dt>Мышь, ЛКМ</dt><dd>выбрать место, огонь (стоя)</dd></dl></section>
+      <section><h3>Катер</h3><dl><dt>W A S D</dt><dd>ход и руль</dd><dt>ЛКМ / ПКМ</dt><dd>пулемёт / НАР</dd></dl></section>
+      <section><h3>Вертолёт</h3><dl><dt>W / S</dt><dd>вверх / вниз</dd><dt>A / D</dt><dd>поворот</dd><dt>Мышь</dt><dd>наклон: вниз — вперёд, вверх — назад</dd><dt>ЛКМ / ПКМ</dt><dd>НАР / пулемёт</dd><dt>F</dt><dd>ловушки</dd></dl></section>
+      <section><h3>Истребитель</h3><dl><dt>W / S</dt><dd>газ</dd><dt>Мышь</dt><dd>тангаж и крен</dd><dt>A / D</dt><dd>рысканье</dd><dt>ЛКМ / ПКМ</dt><dd>пушка / ракета по захвату</dd><dt>F</dt><dd>ловушки</dd></dl>
+        <p>Взлёт: держите W, после 170 км/ч ведите мышь вверх.</p></section>
+    </div>
+    <button data-act="back">Назад</button>
+  </div>
+</div>
+
+<div id="settings" class="screen sheet" hidden>
+  <div class="panel narrow">
+    <h2>Настройки</h2>
+    <label>Чувствительность <output id="oSens"></output><input id="sSens" type="range" min="0.2" max="3" step="0.1"></label>
+    <label>Громкость <output id="oVol"></output><input id="sVol" type="range" min="0" max="1" step="0.05"></label>
+    <label>Качество графики<select id="sQual"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option></select></label>
+    <label>Погода<select id="sWx"><option value="auto">Меняется сама</option><option value="clear">Ясно</option><option value="cloudy">Пасмурно</option><option value="rain">Дождь</option><option value="storm">Гроза</option><option value="fog">Туман</option><option value="snow">Снег</option></select></label>
+    <label class="check"><input id="sInv" type="checkbox"> Инверсия по вертикали в авиации</label>
+    <label class="check"><input id="sSmooth" type="checkbox"> Держать плавность: снижать чёткость, если мало кадров</label>
+    <label class="check"><input id="sFps" type="checkbox"> Показывать FPS</label>
+    <button data-act="back">Назад</button>
+  </div>
+</div>
+
+<div id="end" class="screen" hidden>
+  <nav>
+    <h1 id="eTitle"></h1>
+    <p class="sub" id="eSub"></p>
+    <table id="eStats"></table>
+    <button data-act="play" class="main">Сыграть ещё раз</button>
+    <button data-act="quit">В меню</button>
+  </nav>
+</div>
+<script>
+{ const load = document.getElementById('load'), fail = (m) => { if (!load.hidden) load.textContent = 'Игра не загрузилась: ' + m + '. Обновите страницу.'; };
+  document.querySelectorAll('#menu button').forEach((b) => { b.disabled = true; });
+  addEventListener('error', (e) => fail(e.message || 'файл ' + ((e.target && (e.target.src || e.target.href)) || '?').split('/').pop()), true);
+  addEventListener('unhandledrejection', (e) => fail((e.reason && e.reason.message) || e.reason)); }
+</script>
+</body>
+</html>
